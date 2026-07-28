@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="ARIA"/>
+  <meta name="theme-color" content="#F97316"/>
+  <meta name="msapplication-TileColor" content="#F97316"/>
+  <meta name="description" content="ARIA — Your personal AI fitness coach. Track food, log workouts, get personalised plans."/>
+
+  <title>ARIA — AI Fitness Coach</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json"/>
+
+  <!-- Apple touch icons -->
+  <link rel="apple-touch-icon" href="icons/icon-192.png"/>
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png"/>
+  <link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png"/>
+  <link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128.png"/>
+  <link rel="apple-touch-icon" sizes="96x96"   href="icons/icon-96.png"/>
+  <link rel="apple-touch-icon" sizes="72x72"   href="icons/icon-72.png"/>
+
+  <!-- Standard icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96.png"/>
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-72.png"/>
+
+  <!-- Splash screens (iOS) -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+  <link rel="stylesheet" href="aios.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div id="cursor-glow"></div>
+<div id="cursor-dot"></div>
+
+<!-- BOOT -->
+<div id="boot-screen">
+  <div class="boot-content">
+    <div class="boot-logo"><span class="boot-a">A</span><span class="boot-ria">RIA</span></div>
+    <p class="boot-tag">AI FITNESS ASSISTANT</p>
+    <div class="boot-track"><div class="boot-fill" id="boot-bar"></div></div>
+    <p class="boot-status" id="boot-status">Initializing…</p>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div id="profile-modal" class="modal-overlay hidden">
+  <div class="modal-card profile-modal-card">
+    <div id="profile-step-pick" class="profile-step active">
+      <div class="pm-header">
+        <div class="pm-logo-mark"><span class="boot-a">A</span>RIA</div>
+        <h2 class="pm-title">Who's working out today?</h2>
+        <p class="pm-sub">Select your profile to continue</p>
+      </div>
+      <div class="pm-profiles" id="pm-profile-list"></div>
+      <button class="pm-new-btn" id="pm-new-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add New Profile
+      </button>
+    </div>
+
+    <div id="profile-step-create" class="profile-step">
+      <button class="pm-back-btn" id="pm-back-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+      <h2 class="pm-title">Create Profile</h2>
+      <div class="pm-avatar-row">
+        <div class="pm-avatar-preview" id="pm-avatar-preview">A</div>
+        <div class="pm-color-swatches" id="pm-color-swatches">
+          <button class="pm-swatch active" data-color="#F97316" style="background:#F97316"></button>
+          <button class="pm-swatch" data-color="#0284C7" style="background:#0284C7"></button>
+          <button class="pm-swatch" data-color="#16A34A" style="background:#16A34A"></button>
+          <button class="pm-swatch" data-color="#7C3AED" style="background:#7C3AED"></button>
+          <button class="pm-swatch" data-color="#DB2777" style="background:#DB2777"></button>
+        </div>
+      </div>
+      <div class="pm-form">
+        <div class="pm-field">
+          <label class="pm-label">Full Name</label>
+          <input type="text" id="pm-name" class="pm-input" placeholder="e.g. Arjun Sharma" maxlength="28"/>
+        </div>
+        <div class="pm-field-row">
+          <div class="pm-field">
+            <label class="pm-label">Age</label>
+            <input type="number" id="pm-age" class="pm-input" placeholder="25" min="10" max="100"/>
+          </div>
+          <div class="pm-field">
+            <label class="pm-label">Weight (kg)</label>
+            <input type="number" id="pm-weight" class="pm-input" placeholder="70"/>
+          </div>
+        </div>
+        <div class="pm-field">
+          <label class="pm-label">Your Goal</label>
+          <div class="pm-goal-grid">
+            <button class="pm-goal-btn" data-goal="Build Muscle">Build Muscle</button>
+            <button class="pm-goal-btn" data-goal="Lose Weight">Lose Weight</button>
+            <button class="pm-goal-btn" data-goal="Stay Active">Stay Active</button>
+            <button class="pm-goal-btn" data-goal="Improve Endurance">Endurance</button>
+          </div>
+        </div>
+      </div>
+      <button class="pm-create-btn" id="pm-create-btn">Create Profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- VOICE AGENT MODAL -->
+<!-- Voice recognition handled inline via mic button -->
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-header">
+      <div class="sb-logo">
+        <div class="sb-dot"></div>
+        <span class="sb-brand">ARIA</span>
+      </div>
+      <div class="sb-header-actions">
+        <button class="sb-icon-btn" id="sb-new-chat" title="New conversation">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="sb-icon-btn sb-collapse-btn" id="sb-collapse" title="Collapse sidebar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Profile -->
+    <div class="sb-profile-card" id="sb-profile-card">
+      <div class="sb-profile-av" id="sb-av">A</div>
+      <div class="sb-profile-text">
+        <div class="sb-profile-name" id="sb-pname">Arjun</div>
+        <div class="sb-profile-goal" id="sb-pgoal">Build Muscle</div>
+      </div>
+      <button class="sb-switch-btn" id="sb-switch" title="Switch profile">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </button>
+    </div>
+
+    <!-- Stats mini strip -->
+    <div class="sb-mini-stats">
+      <div class="sb-mini-stat">
+        <span class="sb-mstat-val" id="sb-s-steps">7,450</span>
+        <span class="sb-mstat-lbl">steps</span>
+      </div>
+      <div class="sb-mstat-sep"></div>
+      <div class="sb-mini-stat">
+        <span class="sb-mstat-val" id="sb-s-kcal">1,840</span>
+        <span class="sb-mstat-lbl">kcal</span>
+      </div>
+      <div class="sb-mstat-sep"></div>
+      <div class="sb-mini-stat">
+        <span class="sb-mstat-val" id="sb-s-streak">7</span>
+        <span class="sb-mstat-lbl">streak</span>
+      </div>
+    </div>
+
+    <!-- Categorised nav -->
+    <nav class="sb-nav" id="sb-nav">
+
+      <!-- ── PLAY ─────────────────────────────────── -->
+      <div class="sb-group">
+        <button class="sb-group-header" onclick="toggleSbGroup(this)">
+          <span class="sb-group-label">Play</span>
+          <svg class="sb-group-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="sb-group-items">
+          <button class="sb-nav-btn" data-flow="game">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M8 12h8M12 8v8"/></svg>
+            <span>Fitness Game</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── TRACKING ───────────────────────────────── -->
+      <div class="sb-group">
+        <button class="sb-group-header" onclick="toggleSbGroup(this)">
+          <span class="sb-group-label">Tracking</span>
+          <svg class="sb-group-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="sb-group-items">
+          <button class="sb-nav-btn" data-flow="nutrition">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            <span>Track Food</span>
+          </button>
+          <button class="sb-nav-btn" data-flow="activity">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>Track Activity</span>
+          </button>
+          <button class="sb-nav-btn" data-flow="bmi">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-4"/></svg>
+            <span>BMI Calculator</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── LEARN ──────────────────────────────────── -->
+      <div class="sb-group">
+        <button class="sb-group-header" onclick="toggleSbGroup(this)">
+          <span class="sb-group-label">Learn</span>
+          <svg class="sb-group-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="sb-group-items">
+          <button class="sb-nav-btn" data-flow="education">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <span>Workout Videos</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── EXPERTS & SHOP ─────────────────────────── -->
+      <div class="sb-group">
+        <button class="sb-group-header" onclick="toggleSbGroup(this)">
+          <span class="sb-group-label">Connect</span>
+          <svg class="sb-group-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="sb-group-items">
+          <button class="sb-nav-btn" data-flow="consult">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Consult Expert</span>
+          </button>
+          <button class="sb-nav-btn" data-flow="shop">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span>Shop Gear</span>
+          </button>
+        </div>
+      </div>
+
+    </nav>
+
+    <!-- History -->
+    <div class="sb-section">HISTORY</div>
+    <div class="sb-history" id="sb-history">
+      <div class="sb-history-empty" id="sb-history-empty">No conversations yet</div>
+    </div>
+
+    <!-- Footer -->
+    <div class="sb-footer">
+      <span class="sb-version">ARIA v3.0</span>
+    </div>
+  </aside>
+
+  <!-- SIDEBAR OVERLAY (mobile tap-to-close) -->
+  <div class="sb-overlay hidden" id="sb-overlay"></div>
+
+  <!-- MAIN COLUMN -->
+  <div class="main-col">
+    <header class="topbar">
+      <button class="tb-menu-btn" id="tb-menu-btn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="tb-brand">
+        <div class="tb-dot"></div>
+        <span class="tb-name">ARIA</span>
+        <span class="tb-status" id="tb-status">Ready</span>
+      </div>
+      <div class="tb-vitals">
+        <div class="vital-pill"><span class="vp-icon icon-steps"></span><span id="v-steps">7,450</span><span class="vp-unit">steps</span></div>
+        <div class="vital-pill"><span class="vp-icon icon-fire"></span><span id="v-cals">1,840</span><span class="vp-unit">kcal</span></div>
+        <div class="vital-pill"><span class="vp-icon icon-bolt"></span><span id="v-streak">7</span><span class="vp-unit">day streak</span></div>
+      </div>
+      <div class="tb-time" id="tb-time"></div>
+    </header>
+
+    <div class="chat-area" id="chat-area">
+      <div class="welcome" id="welcome">
+        <div class="welcome-avatar">
+          <div class="wa-ring"></div>
+          <div class="wa-core-ring"></div>
+          <div class="wa-core">A</div>
+        </div>
+        <h1 class="welcome-title">Good <span id="greet-word">morning</span>.</h1>
+        <p class="welcome-sub">I'm ARIA, your AI fitness assistant. What would you like to do today?</p>
+        <div class="module-grid">
+          <button class="module-card" data-flow="game">
+            <div class="mc-icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M8 12h8M12 8v8"/><circle cx="17" cy="13" r="1" fill="currentColor"/><circle cx="19" cy="11" r="1" fill="currentColor"/></svg></div>
+            <span class="mc-label">Fitness Game</span><span class="mc-desc">AI gesture runner</span>
+          </button>
+          <button class="module-card" data-flow="nutrition">
+            <div class="mc-icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+            <span class="mc-label">Track Food</span><span class="mc-desc">Log meals and nutrition</span>
+          </button>
+          <button class="module-card" data-flow="activity">
+            <div class="mc-icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <span class="mc-label">Track Activity</span><span class="mc-desc">Workouts and exercise</span>
+          </button>
+          <button class="module-card" data-flow="education">
+            <div class="mc-icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+            <span class="mc-label">Workout Videos</span><span class="mc-desc">Learn new exercises</span>
+          </button>
+          <button class="module-card" data-flow="consult">
+            <div class="mc-icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <span class="mc-label">Consult Expert</span><span class="mc-desc">Dietitian, trainer</span>
+          </button>
+          <button class="module-card" data-flow="shop">
+            <div class="mc-icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+            <span class="mc-label">Shop Gear</span><span class="mc-desc">Supplements and more</span>
+          </button>
+          <button class="module-card" data-flow="bmi">
+            <div class="mc-icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-4"/></svg></div>
+            <span class="mc-label">BMI Calculator</span><span class="mc-desc">Body Mass Index</span>
+          </button>
+        </div>
+      </div>
+      <div class="messages" id="messages"></div>
+    </div>
+
+    <div class="input-bar">
+      <div class="input-wrap">
+        <div class="quick-pills">
+          <button class="qpill" data-flow="game">Game</button>
+          <button class="qpill" data-flow="nutrition">Food</button>
+          <button class="qpill" data-flow="activity">Activity</button>
+          <button class="qpill" data-flow="education">Learn</button>
+          <button class="qpill" data-flow="consult">Consult</button>
+          <button class="qpill" data-flow="shop">Shop</button>
+          <button class="qpill" data-flow="stats">Stats</button>
+          <button class="qpill" data-flow="bmi">BMI</button>
+        </div>
+        <div class="input-row">
+          <button class="input-icon-btn" id="photo-btn" title="Upload food photo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          </button>
+          <input type="file" id="photo-input" accept="image/*" hidden/>
+          <textarea class="chat-input" id="chat-input" placeholder="Ask ARIA anything…" rows="1"></textarea>
+          <button class="voice-btn" id="voice-btn" title="Speak to ARIA">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <button class="send-btn" id="send-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="white"/></svg>
+          </button>
+          <button class="va-agent-btn" id="va-agent-btn" title="ARIA Voice Agent" onclick="openAriaVoiceAgent()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="2.5" height="8" rx="1.25" fill="currentColor"/><rect x="8.5" y="5" width="2.5" height="14" rx="1.25" fill="currentColor"/><rect x="13" y="7" width="2.5" height="10" rx="1.25" fill="currentColor"/><rect x="17.5" y="9" width="2.5" height="6" rx="1.25" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARIA VOICE AGENT MODAL -->
+  <div id="va-agent-modal" class="va-modal-overlay hidden">
+    <div class="va-modal" id="va-agent-app">
+      <!-- Top bar -->
+      <div class="va-modal-top">
+        <div class="va-modal-brand">
+          <div class="va-modal-dot"></div>
+          <span class="va-modal-title">ARIA</span>
+          <span class="va-modal-tag">VOICE</span>
+        </div>
+        <button class="va-modal-close" onclick="closeAriaVoiceAgent()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Status text -->
+      <div class="va-modal-status" id="vaStatusText">Connecting...</div>
+
+      <!-- Central mic area -->
+      <div class="va-modal-mic-area">
+        <div class="va-pulse-ring r1"></div>
+        <div class="va-pulse-ring r2"></div>
+        <div class="va-pulse-ring r3"></div>
+        <div class="va-mic-circle" id="vaMicCircle">
+          <!-- Mic icon (shown when idle/listening) -->
+          <svg class="va-mic-svg" id="vaMicSvg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--saffron)" stroke-width="1.8">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+          <!-- Audio bars (shown when speaking) -->
+          <div class="va-audio-bars" id="vaAudioBars">
+            <span style="--d:0s"></span><span style="--d:.08s"></span><span style="--d:.16s"></span>
+            <span style="--d:.24s"></span><span style="--d:.32s"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transcript area -->
+      <div class="va-modal-transcript" id="vaTranscript"></div>
+
+      <!-- End session -->
+      <button class="va-modal-end" id="vaEndBtn" onclick="vaStopSession()" style="display:none">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
+        End Session
+      </button>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDEBAR: Streaks, Badges & Stats -->
+  <aside class="right-panel" id="right-panel">
+    <div class="rp-header">
+      <div class="rp-title-row">
+        <div class="rp-dot"></div>
+        <span class="rp-title">My Progress</span>
+      </div>
+    </div>
+
+    <!-- Live stats strip -->
+    <div class="rp-section">
+      <div class="rp-section-label">Today</div>
+      <div class="rp-stats-grid">
+        <div class="rp-stat-item">
+          <div class="rp-stat-val" id="rp-steps">0</div>
+          <div class="rp-stat-lbl">Steps</div>
+        </div>
+        <div class="rp-stat-item">
+          <div class="rp-stat-val" id="rp-kcal">0</div>
+          <div class="rp-stat-lbl">kcal eaten</div>
+        </div>
+        <div class="rp-stat-item">
+          <div class="rp-stat-val" id="rp-burned">0</div>
+          <div class="rp-stat-lbl">kcal burned</div>
+        </div>
+        <div class="rp-stat-item">
+          <div class="rp-stat-val" id="rp-active">0</div>
+          <div class="rp-stat-lbl">active min</div>
+        </div>
+      </div>
+      <!-- Calorie progress bar -->
+      <div class="rp-cal-bar-wrap">
+        <div class="rp-cal-bar-track">
+          <div class="rp-cal-bar-fill" id="rp-cal-fill"></div>
+        </div>
+        <div class="rp-cal-labels">
+          <span id="rp-cal-text">0 / 2200 kcal</span>
+          <span id="rp-cal-pct">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Streak ring -->
+    <div class="rp-section">
+      <div class="rp-section-label">Streak</div>
+      <div class="rp-streak-row">
+        <div class="rp-streak-ring-wrap">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="28" fill="none" stroke="var(--border-2)" stroke-width="6"/>
+            <circle cx="36" cy="36" r="28" fill="none" stroke="var(--saffron)" stroke-width="6"
+              stroke-dasharray="175.9" id="rp-streak-dash"
+              stroke-dashoffset="175.9"
+              stroke-linecap="round" transform="rotate(-90 36 36)"
+              style="transition:stroke-dashoffset 1s var(--ease)"/>
+          </svg>
+          <div class="rp-streak-inner">
+            <div class="rp-streak-num" id="rp-streak-num">0</div>
+            <div class="rp-streak-lbl">days</div>
+          </div>
+        </div>
+        <div class="rp-streak-info">
+          <div class="rp-streak-title" id="rp-streak-title">Start your streak!</div>
+          <div class="rp-streak-sub" id="rp-streak-sub">Log activity daily to build your streak.</div>
+          <div class="rp-macros-mini">
+            <span>P: <strong id="rp-pro">0g</strong></span>
+            <span>C: <strong id="rp-carb">0g</strong></span>
+            <span>F: <strong id="rp-fat">0g</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <div class="rp-section rp-badges-section">
+      <div class="rp-section-label" id="rp-badges-label">Badges — 0 earned</div>
+      <div class="rp-badges-grid" id="rp-badges-grid">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </aside>
+
+  <!-- ════ MOBILE BOTTOM TAB BAR ════ -->
+  <nav class="mobile-tab-bar" id="mobile-tab-bar">
+    <button class="mob-tab active" data-tab="chat" onclick="switchMobileTab('chat')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Chat</span>
+    </button>
+    <button class="mob-tab" data-tab="track" onclick="switchMobileTab('track')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Track</span>
+    </button>
+    <button class="mob-tab mob-tab-center" data-tab="aria" onclick="switchMobileTab('aria')">
+      <div class="mob-tab-center-ring">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+      </div>
+      <span>ARIA</span>
+    </button>
+    <button class="mob-tab" data-tab="learn" onclick="switchMobileTab('learn')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      <span>Learn</span>
+    </button>
+    <button class="mob-tab" data-tab="more" onclick="switchMobileTab('more')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <!-- ════ MOBILE MORE SHEET ════ -->
+  <div class="mob-more-sheet hidden" id="mob-more-sheet">
+    <div class="mob-more-handle"></div>
+    <div class="mob-more-grid">
+      <button class="mob-more-item" onclick="closeMobMore();launchFlow('stats')">
+        <div class="mob-more-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+        <span>My Stats</span>
+      </button>
+      <button class="mob-more-item" onclick="closeMobMore();launchFlow('bmi')">
+        <div class="mob-more-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-4"/></svg></div>
+        <span>BMI Calc</span>
+      </button>
+      <button class="mob-more-item" onclick="closeMobMore();launchFlow('consult')">
+        <div class="mob-more-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <span>Consult</span>
+      </button>
+      <button class="mob-more-item" onclick="closeMobMore();launchFlow('shop')">
+        <div class="mob-more-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+        <span>Shop</span>
+      </button>
+      <button class="mob-more-item" onclick="closeMobMore();launchFlow('game')">
+        <div class="mob-more-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M8 12h8M12 8v8"/></svg></div>
+        <span>Game</span>
+      </button>
+      <button class="mob-more-item" onclick="closeMobMore();document.getElementById('sb-new-chat').click()">
+        <div class="mob-more-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        <span>New Chat</span>
+      </button>
+    </div>
+  </div>
+  <div class="mob-more-backdrop hidden" id="mob-more-backdrop" onclick="closeMobMore()"></div>
+
+
+</div>
+
+<!-- GAME MODAL -->
+<div id="game-modal" class="modal-overlay hidden">
+  <div class="game-panel">
+    <div class="game-panel-header">
+      <div class="gph-left">
+        <svg class="gph-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M8 12h8M12 8v8"/></svg>
+        <span class="gph-title">AI Fitness Game</span>
+        <span class="gph-hint">Control with body gestures</span>
+      </div>
+      <div class="gph-right">
+        <div class="game-stat-chip"><span class="gsc-lbl">TIME</span><span class="gsc-val" id="gm-time">00:00</span></div>
+        <div class="game-stat-chip accent"><span class="gsc-lbl">SCORE</span><span class="gsc-val" id="gm-score">0</span></div>
+        <div class="game-stat-chip"><span class="gsc-lbl">BEST</span><span class="gsc-val" id="gm-best">—</span></div>
+        <div class="game-stat-chip"><span class="gsc-lbl">KCAL</span><span class="gsc-val" id="gm-cals">0</span></div>
+        <button class="close-btn" id="game-close">End Session</button>
+      </div>
+    </div>
+    <div class="game-panel-body">
+      <iframe src="game.html" id="game-iframe" allow="camera" class="game-iframe"></iframe>
+      <div class="game-side">
+        <div class="gs-section"><div class="gs-title">HOW TO PLAY</div>
+          <div class="gesture-guide">
+            <div class="gg-row"><span class="gg-gesture">Jump</span><span class="gg-desc">Raise both hands above shoulders</span></div>
+            <div class="gg-row"><span class="gg-gesture">Slide</span><span class="gg-desc">Squat down low</span></div>
+            <div class="gg-row"><span class="gg-gesture">Left</span><span class="gg-desc">Lean head to the left</span></div>
+            <div class="gg-row"><span class="gg-gesture">Right</span><span class="gg-desc">Lean head to the right</span></div>
+          </div>
+        </div>
+        <div class="gs-section"><div class="gs-title">DIFFICULTY</div>
+          <div class="diff-row">
+            <button class="diff-btn active" data-d="easy">Easy</button>
+            <button class="diff-btn" data-d="medium">Medium</button>
+            <button class="diff-btn" data-d="hard">Hard</button>
+          </div>
+        </div>
+        <div class="gs-section"><div class="gs-title">LEADERBOARD</div>
+          <div class="lb-list" id="lb-list">
+            <div class="lb-row you" id="lb-you">1. You — 0</div>
+            <div class="lb-row">2. Priya S. — 2,950</div>
+            <div class="lb-row">3. Rahul M. — 2,710</div>
+            <div class="lb-row">4. Sanya K. — 2,440</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ACTIVITY MODAL -->
+<div id="activity-modal" class="modal-overlay hidden">
+  <div class="modal-card act-modal-card">
+    <div class="modal-card-header">
+      <div id="act-modal-title" class="mch-title">Activity Tracker</div>
+      <button class="close-btn" id="activity-close">Close</button>
+    </div>
+    <div id="activity-modal-body" class="modal-card-body"></div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div id="checkout-modal" class="modal-overlay hidden">
+  <div class="modal-card checkout-modal-card">
+    <div class="modal-card-header">
+      <div class="mch-title">Checkout</div>
+      <button class="close-btn" id="checkout-close">Close</button>
+    </div>
+    <div id="checkout-body" class="modal-card-body"></div>
+  </div>
+</div>
+
+<!-- VIDEO MODAL -->
+<div id="video-modal" class="modal-overlay hidden">
+  <div class="modal-card video-modal-card">
+    <div class="modal-card-header">
+      <div class="mch-title" id="vid-modal-title">Workout</div>
+      <button class="close-btn" id="vid-close">Close</button>
+    </div>
+    <div class="vid-embed-wrap">
+      <iframe id="vid-iframe" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════ PWA INSTALL BANNER ════ -->
+<div class="pwa-install-banner hidden" id="pwa-install-banner">
+  <div class="pwa-banner-icon">
+    <svg width="28" height="28" viewBox="0 0 90 90" fill="none"><circle cx="45" cy="45" r="42" fill="#FFF3E8" stroke="#F97316" stroke-width="2"/><polyline points="26,45 32,45 36,34 40,54 44,40 48,45 64,45" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="48" cy="45" r="3.5" fill="#F97316"/></svg>
+  </div>
+  <div class="pwa-banner-text">
+    <strong>Add ARIA to Home Screen</strong>
+    <span>For the best app experience</span>
+  </div>
+  <button class="pwa-install-btn" id="pwa-install-btn">Install</button>
+  <button class="pwa-dismiss-btn" id="pwa-dismiss-btn">✕</button>
+</div>
+
+<script src="aios.js"></script>
+
+<!-- CONSULTATION CALENDAR MODAL -->
+<div id="consult-cal-modal" class="modal-overlay hidden">
+  <div class="modal-card consult-cal-card">
+    <div class="modal-card-header">
+      <div class="mch-title" id="cal-modal-title">Book a Session</div>
+      <button class="modal-close-btn" onclick="document.getElementById('consult-cal-modal').classList.add('hidden')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="consult-cal-body"></div>
+  </div>
+</div>
+
+<!-- VIDEO CALL MODAL -->
+<div id="video-call-modal" class="vc-overlay hidden">
+  <div class="vc-panel">
+
+    <!-- ── REMOTE: Expert animated video simulation ─────── -->
+    <div class="vc-remote" id="vc-remote">
+
+      <!-- Blurred ambient glow matching expert colour -->
+      <div class="vc-remote-glow" id="vc-remote-glow"></div>
+
+      <!-- Animated expert "video" — avatar with lip-sync animation -->
+      <div class="vc-expert-video" id="vc-expert-video">
+        <div class="vc-expert-bg"></div>
+
+        <!-- Avatar circle with animated speaking ring -->
+        <div class="vc-expert-av-wrap" id="vc-expert-av-wrap">
+          <div class="vc-expert-ring vc-ring-1" id="vc-ring-1"></div>
+          <div class="vc-expert-ring vc-ring-2" id="vc-ring-2"></div>
+          <div class="vc-expert-av" id="vc-remote-av"></div>
+        </div>
+
+        <!-- Expert name + speaking waveform -->
+        <div class="vc-expert-info">
+          <div class="vc-expert-name" id="vc-remote-name"></div>
+          <div class="vc-expert-wave" id="vc-expert-wave">
+            <div class="vc-ew-bar"></div><div class="vc-ew-bar"></div>
+            <div class="vc-ew-bar"></div><div class="vc-ew-bar"></div>
+            <div class="vc-ew-bar"></div><div class="vc-ew-bar"></div>
+            <div class="vc-ew-bar"></div><div class="vc-ew-bar"></div>
+          </div>
+          <div class="vc-expert-status" id="vc-remote-status">Connecting…</div>
+        </div>
+      </div>
+
+      <!-- Connecting overlay -->
+      <div class="vc-connecting" id="vc-connecting">
+        <div class="vc-conn-spinner"></div>
+        <div class="vc-conn-text">Connecting…</div>
+      </div>
+    </div>
+
+    <!-- ── SELF: User's live webcam ──────────────────────── -->
+    <div class="vc-self" id="vc-self">
+      <video id="vc-self-video" autoplay playsinline muted></video>
+      <canvas id="vc-self-canvas" class="hidden"></canvas>
+      <div class="vc-self-no-cam hidden" id="vc-self-no-cam">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      </div>
+      <div class="vc-self-label">You</div>
+    </div>
+
+    <!-- ── TOP BAR ───────────────────────────────────────── -->
+    <div class="vc-topbar">
+      <div class="vc-call-info">
+        <div class="vc-call-dot"></div>
+        <span id="vc-timer">00:00</span>
+      </div>
+      <div class="vc-call-title" id="vc-call-title"></div>
+      <div class="vc-network-qual" id="vc-network-qual">
+        <div class="vc-net-bar"></div>
+        <div class="vc-net-bar"></div>
+        <div class="vc-net-bar"></div>
+        <div class="vc-net-bar"></div>
+      </div>
+    </div>
+
+    <!-- ── CONTROLS ──────────────────────────────────────── -->
+    <div class="vc-controls">
+      <!-- Mute -->
+      <button class="vc-ctrl-btn" id="vc-mute-btn" title="Mute mic" onclick="vcToggleMute()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <!-- Camera toggle -->
+      <button class="vc-ctrl-btn" id="vc-video-btn" title="Toggle camera" onclick="vcToggleVideo()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      </button>
+      <!-- End call -->
+      <button class="vc-end-btn" onclick="vcEndCall()" title="End call">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.41 2 2 0 0 1 3.6 2.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.16 6.16l.98-.98a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      </button>
+      <!-- Chat -->
+      <button class="vc-ctrl-btn" id="vc-chat-btn" title="In-call chat" onclick="vcToggleChat()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </button>
+    </div>
+
+    <!-- ── IN-CALL CHAT PANEL ─────────────────────────────── -->
+    <div class="vc-chat-panel hidden" id="vc-chat-panel">
+      <div class="vc-chat-header">In-call chat</div>
+      <div class="vc-chat-msgs" id="vc-chat-msgs"></div>
+      <div class="vc-chat-input-row">
+        <input class="vc-chat-input" id="vc-chat-input" placeholder="Message…"
+          onkeydown="if(event.key==='Enter') vcSendChat()"/>
+        <button class="vc-chat-send" onclick="vcSendChat()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

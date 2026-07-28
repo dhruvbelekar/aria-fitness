@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GestureRun — AI Endless Runner</title>
+  <link rel="stylesheet" href="game.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
+</head>
+<body>
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen">
+    <div class="loading-content">
+      <div class="logo-text"><span>Gesture</span>Run</div>
+      <div class="loading-status" style="font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;color:#8C8885;margin-bottom:1.2rem">AI FITNESS GAME</div>
+      <div class="loading-bar-wrap"><div class="loading-bar" id="loading-bar"></div></div>
+      <div class="loading-status" id="loading-status">Initializing TensorFlow.js…</div>
+    </div>
+  </div>
+
+  <!-- CALIBRATION SCREEN -->
+  <div id="calibration-screen" class="hidden">
+    <div class="calib-panel">
+      <h2 class="calib-title"><span>Calibra</span>tion</h2>
+      <div class="calib-step" id="calib-step-text">Step 1 of 3: Stand naturally in frame</div>
+      <div class="calib-visual">
+        <video id="calib-video" autoplay playsinline muted></video>
+        <canvas id="calib-canvas"></canvas>
+      </div>
+      <div class="calib-progress">
+        <div class="calib-dot active" id="dot-1"></div>
+        <div class="calib-dot" id="dot-2"></div>
+        <div class="calib-dot" id="dot-3"></div>
+      </div>
+      <div class="calib-countdown" id="calib-countdown">Hold still… 3</div>
+      <button id="calib-btn" class="calib-btn">START CALIBRATION</button>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="hidden">
+    <!-- Main game canvas -->
+    <canvas id="game-canvas" width="900" height="500"></canvas>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-left">
+        <div class="score-block">
+          <span class="hud-label">SCORE</span>
+          <span class="hud-value" id="hud-score">0</span>
+        </div>
+        <div class="score-block">
+          <span class="hud-label">BEST</span>
+          <span class="hud-value" id="hud-best">0</span>
+        </div>
+        <div class="score-block">
+          <span class="hud-label">DIST</span>
+          <span class="hud-value" id="hud-dist">0m</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="gesture-indicator" id="gesture-indicator">—</div>
+      </div>
+    </div>
+
+    <!-- Webcam preview + AI panel -->
+    <div class="ai-panel">
+      <div class="ai-header">
+        <span class="ai-dot"></span> AI ACTIVE
+      </div>
+      <div class="cam-wrap">
+        <video id="game-video" autoplay playsinline muted></video>
+        <canvas id="pose-canvas"></canvas>
+      </div>
+      <div class="ai-info">
+        <div class="ai-row"><span class="ai-lbl">GESTURE</span><span class="ai-val" id="ai-gesture">NONE</span></div>
+        <div class="ai-row"><span class="ai-lbl">CONF</span><span class="ai-val" id="ai-conf">—</span></div>
+        <div class="ai-row"><span class="ai-lbl">FPS</span><span class="ai-val" id="ai-fps">0</span></div>
+      </div>
+    </div>
+
+    <!-- Debug panel -->
+    <div class="debug-panel" id="debug-panel">
+      <div class="debug-title">DEBUG</div>
+      <div id="dbg-wrist-l">L.Wrist: —</div>
+      <div id="dbg-wrist-r">R.Wrist: —</div>
+      <div id="dbg-shoulder">Shoulder H: —</div>
+      <div id="dbg-hip">Hip H: —</div>
+      <div id="dbg-nose">Nose X: —</div>
+      <div id="dbg-gesture">Gesture: —</div>
+      <div id="dbg-fps">FPS: —</div>
+    </div>
+    <button class="debug-toggle" id="debug-toggle">DBG</button>
+
+    <!-- Game Over overlay -->
+    <div id="gameover-overlay" class="hidden">
+      <div class="go-panel">
+        <div class="go-title">Game <span>Over</span></div>
+        <div class="go-subtitle">Session Complete</div>
+        <div class="go-scores">
+          <div class="go-row"><span>Score</span><span id="go-score">0</span></div>
+          <div class="go-row"><span>Best</span><span id="go-best">0</span></div>
+        </div>
+        <div class="go-hint">Press <kbd>R</kbd> to restart</div>
+        <div class="go-actions">
+          <button id="go-restart-btn" class="go-btn">Play Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
